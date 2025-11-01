@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindBridge - ALU Wellness Center</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #dc2626 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .story-card {
+            background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+            border-left: 4px solid #dc2626;
+        }
+        
+        .book-spine {
+            background: linear-gradient(90deg, #1e3a8a, #3b82f6);
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+        }
+        
+        .dashboard-nav {
+            background: rgba(30, 58, 138, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .floating-action {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 50;
+        }
+        
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+        
+        .loading-spinner {
+            border: 3px solid #e5e7eb;
+            border-top: 3px solid #dc2626;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="bg-gray-50 min-h-full"><!-- Navigation -->
+  <nav class="dashboard-nav text-white shadow-lg sticky top-0 z-40">
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-16">
+     <div class="flex items-center space-x-4">
+      <div class="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center"><span class="text-white font-bold text-lg">MB</span>
+      </div>
+      <h1 class="text-xl font-bold" id="platform-title">MindBridge</h1>
+     </div>
+     <div class="hidden md:flex space-x-6"><button onclick="showSection('home')" class="nav-btn hover:text-red-300 transition-colors">Home</button> <button onclick="showSection('booking')" class="nav-btn hover:text-red-300 transition-colors">Book Session</button> <button onclick="showSection('library')" class="nav-btn hover:text-red-300 transition-colors">Library</button> <button onclick="showSection('stories')" class="nav-btn hover:text-red-300 transition-colors">Stories</button> <button onclick="showSection('dashboard')" class="nav-btn hover:text-red-300 transition-colors">Dashboard</button>
+     </div>
+     <div class="flex items-center space-x-4"><select id="user-role" onchange="updateUserRole()" class="bg-blue-800 text-white rounded px-3 py-1 text-sm"> <option value="student">Student View</option> <option value="staff">Staff View</option> </select>
+      <div class="w-8 h-8 bg-gray-300 rounded-full"></div>
+     </div>
+    </div>
+   </div>
+  </nav><!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"><!-- Home Section -->
+   <section id="home-section" class="section-content">
+    <div class="gradient-bg rounded-2xl p-8 text-white mb-8">
+     <div class="max-w-3xl">
+      <h2 class="text-4xl font-bold mb-4" id="welcome-message">Your mental wellness journey starts here</h2>
+      <p class="text-xl opacity-90 mb-6">Connect with ALU's wellness center online. Book sessions, explore resources, and share your story in a safe, supportive community.</p>
+      <div class="flex flex-wrap gap-4"><button onclick="showSection('booking')" class="bg-white text-blue-900 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">Book a Session</button> <button onclick="showSection('library')" class="border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white hover:text-blue-900 transition-colors">Browse Library</button>
+      </div>
+     </div>
+    </div><!-- Quick Stats -->
+    <div class="grid md:grid-cols-3 gap-6 mb-8">
+     <div class="bg-white rounded-xl p-6 shadow-lg card-hover">
+      <div class="flex items-center">
+       <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center"><span class="text-2xl">📅</span>
+       </div>
+       <div class="ml-4">
+        <h3 class="text-lg font-semibold text-gray-900">Sessions Booked</h3>
+        <p class="text-3xl font-bold text-blue-900" id="sessions-count">0</p>
+       </div>
+      </div>
+     </div>
+     <div class="bg-white rounded-xl p-6 shadow-lg card-hover">
+      <div class="flex items-center">
+       <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center"><span class="text-2xl">📚</span>
+       </div>
+       <div class="ml-4">
+        <h3 class="text-lg font-semibold text-gray-900">Books Available</h3>
+        <p class="text-3xl font-bold text-red-600" id="books-count">0</p>
+       </div>
+      </div>
+     </div>
+     <div class="bg-white rounded-xl p-6 shadow-lg card-hover">
+      <div class="flex items-center">
+       <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center"><span class="text-2xl">💭</span>
+       </div>
+       <div class="ml-4">
+        <h3 class="text-lg font-semibold text-gray-900">Stories Shared</h3>
+        <p class="text-3xl font-bold text-gray-700" id="stories-count">0</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Booking Section -->
+   <section id="booking-section" class="section-content hidden">
+    <div class="bg-white rounded-xl shadow-lg p-8">
+     <h2 class="text-3xl font-bold text-gray-900 mb-6" id="booking-title">Book a Session</h2>
+     <div class="grid lg:grid-cols-2 gap-8"><!-- Booking Form -->
+      <div>
+       <form id="booking-form" class="space-y-6">
+        <div><label for="student-name" class="block text-sm font-medium text-gray-700 mb-2">Your Name</label> <input type="text" id="student-name" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+        <div><label for="student-email" class="block text-sm font-medium text-gray-700 mb-2">Email Address</label> <input type="email" id="student-email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+        <div><label for="specialist-select" class="block text-sm font-medium text-gray-700 mb-2">Choose Specialist</label> <select id="specialist-select" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"> <option value="">Select a specialist</option> <option value="Dr. Sarah Johnson - Counseling Psychologist">Dr. Sarah Johnson - Counseling Psychologist</option> <option value="Dr. Michael Chen - Clinical Therapist">Dr. Michael Chen - Clinical Therapist</option> <option value="Dr. Amara Okafor - Wellness Coach">Dr. Amara Okafor - Wellness Coach</option> <option value="Dr. Lisa Thompson - Mental Health Counselor">Dr. Lisa Thompson - Mental Health Counselor</option> </select>
+        </div>
+        <div><label for="session-date" class="block text-sm font-medium text-gray-700 mb-2">Preferred Date</label> <input type="date" id="session-date" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+        <div><label for="session-time" class="block text-sm font-medium text-gray-700 mb-2">Preferred Time</label> <select id="session-time" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"> <option value="">Select time slot</option> <option value="09:00 AM">09:00 AM</option> <option value="10:00 AM">10:00 AM</option> <option value="11:00 AM">11:00 AM</option> <option value="02:00 PM">02:00 PM</option> <option value="03:00 PM">03:00 PM</option> <option value="04:00 PM">04:00 PM</option> </select>
+        </div>
+        <div><label for="session-notes" class="block text-sm font-medium text-gray-700 mb-2">Additional Notes (Optional)</label> <textarea id="session-notes" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Any specific concerns or preferences..."></textarea>
+        </div><button type="submit" id="book-session-btn" class="w-full bg-blue-900 text-white py-3 px-6 rounded-lg font-semibold hover:bg-blue-800 transition-colors flex items-center justify-center"> <span id="book-btn-text">Book Session</span>
+         <div id="book-loading" class="loading-spinner ml-2 hidden"></div></button>
+       </form>
+      </div><!-- Available Specialists -->
+      <div>
+       <h3 class="text-xl font-semibold text-gray-900 mb-4">Our Specialists</h3>
+       <div class="space-y-4">
+        <div class="border border-gray-200 rounded-lg p-4">
+         <h4 class="font-semibold text-gray-900">Dr. Sarah Johnson</h4>
+         <p class="text-sm text-gray-600">Counseling Psychologist</p>
+         <p class="text-sm text-gray-500 mt-1">Specializes in anxiety, depression, and academic stress</p>
+        </div>
+        <div class="border border-gray-200 rounded-lg p-4">
+         <h4 class="font-semibold text-gray-900">Dr. Michael Chen</h4>
+         <p class="text-sm text-gray-600">Clinical Therapist</p>
+         <p class="text-sm text-gray-500 mt-1">Expert in cognitive behavioral therapy and trauma</p>
+        </div>
+        <div class="border border-gray-200 rounded-lg p-4">
+         <h4 class="font-semibold text-gray-900">Dr. Amara Okafor</h4>
+         <p class="text-sm text-gray-600">Wellness Coach</p>
+         <p class="text-sm text-gray-500 mt-1">Focuses on mindfulness and stress management</p>
+        </div>
+        <div class="border border-gray-200 rounded-lg p-4">
+         <h4 class="font-semibold text-gray-900">Dr. Lisa Thompson</h4>
+         <p class="text-sm text-gray-600">Mental Health Counselor</p>
+         <p class="text-sm text-gray-500 mt-1">Specializes in relationship and family counseling</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Library Section -->
+   <section id="library-section" class="section-content hidden">
+    <div class="bg-white rounded-xl shadow-lg p-8">
+     <div class="flex justify-between items-center mb-6">
+      <h2 class="text-3xl font-bold text-gray-900" id="library-title">Wellness Library</h2><button onclick="showAddBookModal()" id="add-book-btn" class="bg-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-700 transition-colors hidden">Add Book</button>
+     </div><!-- Search and Filter -->
+     <div class="mb-6">
+      <div class="flex flex-col sm:flex-row gap-4"><input type="text" id="book-search" placeholder="Search books..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"> <select id="book-category" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"> <option value="">All Categories</option> <option value="psychology">Psychology</option> <option value="self-help">Self Help</option> <option value="mindfulness">Mindfulness</option> <option value="inspiration">Inspiration</option> </select>
+      </div>
+     </div><!-- Books Grid -->
+     <div id="books-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"><!-- Books will be populated here -->
+     </div>
+     <div id="no-books-message" class="text-center py-12 text-gray-500"><span class="text-6xl mb-4 block">📚</span>
+      <p class="text-lg">No books available yet. Check back soon!</p>
+     </div>
+    </div>
+   </section><!-- Stories Section -->
+   <section id="stories-section" class="section-content hidden">
+    <div class="bg-white rounded-xl shadow-lg p-8">
+     <div class="flex justify-between items-center mb-6">
+      <h2 class="text-3xl font-bold text-gray-900" id="stories-title">Share Your Story</h2><button onclick="showStoryModal()" class="bg-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-700 transition-colors">Share Story</button>
+     </div>
+     <p class="text-gray-600 mb-8">Share your journey, inspire others, and find strength in community. All stories are completely anonymous.</p><!-- Stories Feed -->
+     <div id="stories-feed" class="space-y-6"><!-- Stories will be populated here -->
+     </div>
+     <div id="no-stories-message" class="text-center py-12 text-gray-500"><span class="text-6xl mb-4 block">💭</span>
+      <p class="text-lg">No stories shared yet. Be the first to inspire others!</p>
+     </div>
+    </div>
+   </section><!-- Dashboard Section -->
+   <section id="dashboard-section" class="section-content hidden">
+    <div class="bg-white rounded-xl shadow-lg p-8">
+     <h2 class="text-3xl font-bold text-gray-900 mb-6">Dashboard</h2><!-- Student Dashboard -->
+     <div id="student-dashboard">
+      <div class="grid md:grid-cols-2 gap-6 mb-8">
+       <div class="bg-blue-50 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-blue-900 mb-4">My Upcoming Sessions</h3>
+        <div id="my-sessions" class="space-y-3"><!-- User's sessions will appear here -->
+        </div>
+       </div>
+       <div class="bg-red-50 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-red-900 mb-4">My Reading List</h3>
+        <div id="my-reading-list" class="space-y-3"><!-- User's saved books will appear here -->
+        </div>
+       </div>
+      </div>
+     </div><!-- Staff Dashboard -->
+     <div id="staff-dashboard" class="hidden">
+      <div class="grid md:grid-cols-3 gap-6 mb-8">
+       <div class="bg-green-50 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-green-900 mb-2">Total Sessions</h3>
+        <p class="text-3xl font-bold text-green-700" id="total-sessions">0</p>
+       </div>
+       <div class="bg-purple-50 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-purple-900 mb-2">Active Stories</h3>
+        <p class="text-3xl font-bold text-purple-700" id="total-stories">0</p>
+       </div>
+       <div class="bg-orange-50 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-orange-900 mb-2">Library Books</h3>
+        <p class="text-3xl font-bold text-orange-700" id="total-books">0</p>
+       </div>
+      </div><!-- Recent Activity -->
+      <div class="bg-gray-50 rounded-lg p-6">
+       <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
+       <div id="recent-activity" class="space-y-3"><!-- Recent activity will appear here -->
+       </div>
+      </div>
+     </div>
+    </div>
+   </section>
+  </main><!-- Add Book Modal -->
+  <div id="book-modal" class="fixed inset-0 modal-backdrop hidden z-50 flex items-center justify-center p-4">
+   <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6">
+    <h3 class="text-xl font-bold text-gray-900 mb-4">Add New Book</h3>
+    <form id="add-book-form" class="space-y-4">
+     <div><label for="book-title" class="block text-sm font-medium text-gray-700 mb-1">Book Title</label> <input type="text" id="book-title" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+     </div>
+     <div><label for="book-author" class="block text-sm font-medium text-gray-700 mb-1">Author</label> <input type="text" id="book-author" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+     </div>
+     <div><label for="book-category-select" class="block text-sm font-medium text-gray-700 mb-1">Category</label> <select id="book-category-select" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"> <option value="">Select category</option> <option value="psychology">Psychology</option> <option value="self-help">Self Help</option> <option value="mindfulness">Mindfulness</option> <option value="inspiration">Inspiration</option> </select>
+     </div>
+     <div><label for="book-description" class="block text-sm font-medium text-gray-700 mb-1">Description</label> <textarea id="book-description" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+     </div>
+     <div class="flex gap-3 pt-4"><button type="submit" id="save-book-btn" class="flex-1 bg-blue-900 text-white py-2 px-4 rounded-lg font-semibold hover:bg-blue-800 transition-colors flex items-center justify-center"> <span id="save-book-text">Add Book</span>
+       <div id="save-book-loading" class="loading-spinner ml-2 hidden"></div></button> <button type="button" onclick="hideBookModal()" class="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded-lg font-semibold hover:bg-gray-400 transition-colors">Cancel</button>
+     </div>
+    </form>
+   </div>
+  </div><!-- Share Story Modal -->
+  <div id="story-modal" class="fixed inset-0 modal-backdrop hidden z-50 flex items-center justify-center p-4">
+   <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6">
+    <h3 class="text-xl font-bold text-gray-900 mb-4">Share Your Story</h3>
+    <p class="text-sm text-gray-600 mb-4">Your story will be shared anonymously to inspire and help others.</p>
+    <form id="share-story-form" class="space-y-4">
+     <div><label for="story-title" class="block text-sm font-medium text-gray-700 mb-1">Story Title</label> <input type="text" id="story-title" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Give your story a title...">
+     </div>
+     <div><label for="story-content" class="block text-sm font-medium text-gray-700 mb-1">Your Story</label> <textarea id="story-content" rows="6" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Share your journey, what you learned, or how you overcame challenges..."></textarea>
+     </div>
+     <div><label for="story-category-select" class="block text-sm font-medium text-gray-700 mb-1">Category</label> <select id="story-category-select" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"> <option value="">Select category</option> <option value="overcoming-anxiety">Overcoming Anxiety</option> <option value="academic-stress">Academic Stress</option> <option value="personal-growth">Personal Growth</option> <option value="relationships">Relationships</option> <option value="self-care">Self Care</option> <option value="inspiration">General Inspiration</option> </select>
+     </div>
+     <div class="flex gap-3 pt-4"><button type="submit" id="share-story-btn" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-red-700 transition-colors flex items-center justify-center"> <span id="share-story-text">Share Story</span>
+       <div id="share-story-loading" class="loading-spinner ml-2 hidden"></div></button> <button type="button" onclick="hideStoryModal()" class="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded-lg font-semibold hover:bg-gray-400 transition-colors">Cancel</button>
+     </div>
+    </form>
+   </div>
+  </div>
+  <script>
+        // Configuration and state
+        let currentSection = 'home';
+        let currentUserRole = 'student';
+        let allData = [];
+        let isLoading = false;
+
+        // Default configuration
+        const defaultConfig = {
+            platform_title: "MindBridge",
+            welcome_message: "Your mental wellness journey starts here",
+            booking_title: "Book a Session",
+            library_title: "Wellness Library",
+            stories_title: "Share Your Story"
+        };
+
+        // Data handler for SDK
+        const dataHandler = {
+            onDataChanged(data) {
+                allData = data;
+                updateUI();
+                updateCounts();
+                updateDashboard();
+            }
+        };
+
+        // Initialize SDK and app
+        async function initializeApp() {
+            try {
+                // Initialize Element SDK
+                if (window.elementSdk) {
+                    await window.elementSdk.init({
+                        defaultConfig,
+                        onConfigChange: async (config) => {
+                            document.getElementById('platform-title').textContent = config.platform_title || defaultConfig.platform_title;
+                            document.getElementById('welcome-message').textContent = config.welcome_message || defaultConfig.welcome_message;
+                            document.getElementById('booking-title').textContent = config.booking_title || defaultConfig.booking_title;
+                            document.getElementById('library-title').textContent = config.library_title || defaultConfig.library_title;
+                            document.getElementById('stories-title').textContent = config.stories_title || defaultConfig.stories_title;
+                        },
+                        mapToCapabilities: (config) => ({
+                            recolorables: [
+                                {
+                                    get: () => config.primary_color || "#1e3a8a",
+                                    set: (value) => {
+                                        config.primary_color = value;
+                                        window.elementSdk.setConfig({ primary_color: value });
+                                    }
+                                },
+                                {
+                                    get: () => config.accent_color || "#dc2626",
+                                    set: (value) => {
+                                        config.accent_color = value;
+                                        window.elementSdk.setConfig({ accent_color: value });
+                                    }
+                                },
+                                {
+                                    get: () => config.background_color || "#f9fafb",
+                                    set: (value) => {
+                                        config.background_color = value;
+                                        window.elementSdk.setConfig({ background_color: value });
+                                    }
+                                }
+                            ],
+                            borderables: [],
+                            fontEditable: {
+                                get: () => config.font_family || "Inter",
+                                set: (value) => {
+                                    config.font_family = value;
+                                    window.elementSdk.setConfig({ font_family: value });
+                                }
+                            },
+                            fontSizeable: {
+                                get: () => config.font_size || 16,
+                                set: (value) => {
+                                    config.font_size = value;
+                                    window.elementSdk.setConfig({ font_size: value });
+                                }
+                            }
+                        }),
+                        mapToEditPanelValues: (config) => new Map([
+                            ["platform_title", config.platform_title || defaultConfig.platform_title],
+                            ["welcome_message", config.welcome_message || defaultConfig.welcome_message],
+                            ["booking_title", config.booking_title || defaultConfig.booking_title],
+                            ["library_title", config.library_title || defaultConfig.library_title],
+                            ["stories_title", config.stories_title || defaultConfig.stories_title]
+                        ])
+                    });
+                }
+
+                // Initialize Data SDK
+                if (window.dataSdk) {
+                    const result = await window.dataSdk.init(dataHandler);
+                    if (!result.isOk) {
+                        console.error("Failed to initialize data SDK");
+                    }
+                }
+
+                // Set minimum date for booking
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('session-date').min = today;
+
+                // Setup event listeners
+                setupEventListeners();
+
+            } catch (error) {
+                console.error("Failed to initialize app:", error);
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Booking form
+            document.getElementById('booking-form').addEventListener('submit', handleBookingSubmit);
+            
+            // Add book form
+            document.getElementById('add-book-form').addEventListener('submit', handleAddBook);
+            
+            // Share story form
+            document.getElementById('share-story-form').addEventListener('submit', handleShareStory);
+            
+            // Search and filter
+            document.getElementById('book-search').addEventListener('input', filterBooks);
+            document.getElementById('book-category').addEventListener('change', filterBooks);
+        }
+
+        // Navigation functions
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section-content').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + '-section').classList.remove('hidden');
+            currentSection = sectionName;
+            
+            // Update navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-red-300');
+            });
+            
+            // Update UI based on section
+            if (sectionName === 'library') {
+                filterBooks();
+            } else if (sectionName === 'stories') {
+                renderStories();
+            } else if (sectionName === 'dashboard') {
+                updateDashboard();
+            }
+        }
+
+        function updateUserRole() {
+            const role = document.getElementById('user-role').value;
+            currentUserRole = role;
+            
+            // Show/hide staff-only features
+            const addBookBtn = document.getElementById('add-book-btn');
+            const studentDashboard = document.getElementById('student-dashboard');
+            const staffDashboard = document.getElementById('staff-dashboard');
+            
+            if (role === 'staff') {
+                addBookBtn.classList.remove('hidden');
+                studentDashboard.classList.add('hidden');
+                staffDashboard.classList.remove('hidden');
+            } else {
+                addBookBtn.classList.add('hidden');
+                studentDashboard.classList.remove('hidden');
+                staffDashboard.classList.add('hidden');
+            }
+            
+            updateDashboard();
+        }
+
+        // Booking functions
+        async function handleBookingSubmit(e) {
+            e.preventDefault();
+            
+            if (allData.length >= 999) {
+                showToast("Maximum limit of 999 bookings reached. Please contact support.", "error");
+                return;
+            }
+            
+            const btn = document.getElementById('book-session-btn');
+            const btnText = document.getElementById('book-btn-text');
+            const loading = document.getElementById('book-loading');
+            
+            // Show loading state
+            btn.disabled = true;
+            btnText.textContent = 'Booking...';
+            loading.classList.remove('hidden');
+            
+            try {
+                const formData = {
+                    id: Date.now().toString(),
+                    type: 'booking',
+                    title: document.getElementById('student-name').value + ' - Session',
+                    content: document.getElementById('session-notes').value || 'No additional notes',
+                    author: document.getElementById('student-name').value,
+                    student_email: document.getElementById('student-email').value,
+                    specialist: document.getElementById('specialist-select').value,
+                    date: document.getElementById('session-date').value,
+                    time_slot: document.getElementById('session-time').value,
+                    status: 'pending',
+                    category: 'booking',
+                    anonymous: false
+                };
+
+                const result = await window.dataSdk.create(formData);
+                
+                if (result.isOk) {
+                    showToast("Session booked successfully! You'll receive a confirmation email soon.", "success");
+                    document.getElementById('booking-form').reset();
+                } else {
+                    showToast("Failed to book session. Please try again.", "error");
+                }
+            } catch (error) {
+                showToast("An error occurred. Please try again.", "error");
+            } finally {
+                // Reset button state
+                btn.disabled = false;
+                btnText.textContent = 'Book Session';
+                loading.classList.add('hidden');
+            }
+        }
+
+        // Library functions
+        function showAddBookModal() {
+            document.getElementById('book-modal').classList.remove('hidden');
+        }
+
+        function hideBookModal() {
+            document.getElementById('book-modal').classList.add('hidden');
+            document.getElementById('add-book-form').reset();
+        }
+
+        async function handleAddBook(e) {
+            e.preventDefault();
+            
+            if (allData.length >= 999) {
+                showToast("Maximum limit of 999 items reached. Please delete some items first.", "error");
+                return;
+            }
+            
+            const btn = document.getElementById('save-book-btn');
+            const btnText = document.getElementById('save-book-text');
+            const loading = document.getElementById('save-book-loading');
+            
+            // Show loading state
+            btn.disabled = true;
+            btnText.textContent = 'Adding...';
+            loading.classList.remove('hidden');
+            
+            try {
+                const bookData = {
+                    id: Date.now().toString(),
+                    type: 'book',
+                    title: document.getElementById('book-title').value,
+                    content: document.getElementById('book-description').value,
+                    author: document.getElementById('book-author').value,
+                    date: new Date().toISOString(),
+                    status: 'available',
+                    category: document.getElementById('book-category-select').value,
+                    anonymous: false
+                };
+
+                const result = await window.dataSdk.create(bookData);
+                
+                if (result.isOk) {
+                    showToast("Book added successfully!", "success");
+                    hideBookModal();
+                } else {
+                    showToast("Failed to add book. Please try again.", "error");
+                }
+            } catch (error) {
+                showToast("An error occurred. Please try again.", "error");
+            } finally {
+                // Reset button state
+                btn.disabled = false;
+                btnText.textContent = 'Add Book';
+                loading.classList.add('hidden');
+            }
+        }
+
+        function filterBooks() {
+            const searchTerm = document.getElementById('book-search').value.toLowerCase();
+            const selectedCategory = document.getElementById('book-category').value;
+            
+            const books = allData.filter(item => item.type === 'book');
+            let filteredBooks = books;
+            
+            if (searchTerm) {
+                filteredBooks = filteredBooks.filter(book => 
+                    book.title.toLowerCase().includes(searchTerm) ||
+                    book.author.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            if (selectedCategory) {
+                filteredBooks = filteredBooks.filter(book => book.category === selectedCategory);
+            }
+            
+            renderBooks(filteredBooks);
+        }
+
+        function renderBooks(books = null) {
+            const booksGrid = document.getElementById('books-grid');
+            const noBooksMessage = document.getElementById('no-books-message');
+            
+            if (!books) {
+                books = allData.filter(item => item.type === 'book');
+            }
+            
+            if (books.length === 0) {
+                booksGrid.classList.add('hidden');
+                noBooksMessage.classList.remove('hidden');
+                return;
+            }
+            
+            booksGrid.classList.remove('hidden');
+            noBooksMessage.classList.add('hidden');
+            
+            booksGrid.innerHTML = books.map(book => `
+                <div class="bg-white border border-gray-200 rounded-lg p-6 card-hover">
+                    <div class="flex items-start space-x-4">
+                        <div class="book-spine w-12 h-16 rounded flex items-center justify-center text-white text-xs font-bold">
+                            📖
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-900 mb-1">${book.title}</h3>
+                            <p class="text-sm text-gray-600 mb-2">by ${book.author}</p>
+                            <span class="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full mb-2">${book.category}</span>
+                            <p class="text-sm text-gray-500">${book.content || 'No description available'}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Stories functions
+        function showStoryModal() {
+            document.getElementById('story-modal').classList.remove('hidden');
+        }
+
+        function hideStoryModal() {
+            document.getElementById('story-modal').classList.add('hidden');
+            document.getElementById('share-story-form').reset();
+        }
+
+        async function handleShareStory(e) {
+            e.preventDefault();
+            
+            if (allData.length >= 999) {
+                showToast("Maximum limit of 999 stories reached. Please contact support.", "error");
+                return;
+            }
+            
+            const btn = document.getElementById('share-story-btn');
+            const btnText = document.getElementById('share-story-text');
+            const loading = document.getElementById('share-story-loading');
+            
+            // Show loading state
+            btn.disabled = true;
+            btnText.textContent = 'Sharing...';
+            loading.classList.remove('hidden');
+            
+            try {
+                const storyData = {
+                    id: Date.now().toString(),
+                    type: 'story',
+                    title: document.getElementById('story-title').value,
+                    content: document.getElementById('story-content').value,
+                    author: 'Anonymous',
+                    date: new Date().toISOString(),
+                    status: 'published',
+                    category: document.getElementById('story-category-select').value,
+                    anonymous: true
+                };
+
+                const result = await window.dataSdk.create(storyData);
+                
+                if (result.isOk) {
+                    showToast("Story shared successfully! Thank you for inspiring others.", "success");
+                    hideStoryModal();
+                } else {
+                    showToast("Failed to share story. Please try again.", "error");
+                }
+            } catch (error) {
+                showToast("An error occurred. Please try again.", "error");
+            } finally {
+                // Reset button state
+                btn.disabled = false;
+                btnText.textContent = 'Share Story';
+                loading.classList.add('hidden');
+            }
+        }
+
+        function renderStories() {
+            const storiesFeed = document.getElementById('stories-feed');
+            const noStoriesMessage = document.getElementById('no-stories-message');
+            
+            const stories = allData.filter(item => item.type === 'story').sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (stories.length === 0) {
+                storiesFeed.classList.add('hidden');
+                noStoriesMessage.classList.remove('hidden');
+                return;
+            }
+            
+            storiesFeed.classList.remove('hidden');
+            noStoriesMessage.classList.add('hidden');
+            
+            storiesFeed.innerHTML = stories.map(story => `
+                <div class="story-card rounded-lg p-6 fade-in">
+                    <div class="flex items-start justify-between mb-3">
+                        <h3 class="text-lg font-semibold text-gray-900">${story.title}</h3>
+                        <span class="text-xs text-gray-500">${new Date(story.date).toLocaleDateString()}</span>
+                    </div>
+                    <span class="inline-block bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full mb-3">${story.category.replace('-', ' ')}</span>
+                    <p class="text-gray-700 leading-relaxed">${story.content}</p>
+                    <div class="mt-4 flex items-center text-sm text-gray-500">
+                        <span class="mr-4">💙 Anonymous</span>
+                        <span>🌟 Inspiring</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Dashboard functions
+        function updateDashboard() {
+            if (currentUserRole === 'student') {
+                updateStudentDashboard();
+            } else {
+                updateStaffDashboard();
+            }
+        }
+
+        function updateStudentDashboard() {
+            const mySessions = document.getElementById('my-sessions');
+            const myReadingList = document.getElementById('my-reading-list');
+            
+            const sessions = allData.filter(item => item.type === 'booking');
+            const books = allData.filter(item => item.type === 'book').slice(0, 3);
+            
+            // My sessions
+            if (sessions.length === 0) {
+                mySessions.innerHTML = '<p class="text-gray-500 text-sm">No upcoming sessions</p>';
+            } else {
+                mySessions.innerHTML = sessions.slice(0, 3).map(session => `
+                    <div class="bg-white rounded-lg p-3 border border-blue-200">
+                        <p class="font-medium text-sm">${session.specialist}</p>
+                        <p class="text-xs text-gray-600">${session.date} at ${session.time_slot}</p>
+                    </div>
+                `).join('');
+            }
+            
+            // Reading list
+            if (books.length === 0) {
+                myReadingList.innerHTML = '<p class="text-gray-500 text-sm">No books available</p>';
+            } else {
+                myReadingList.innerHTML = books.map(book => `
+                    <div class="bg-white rounded-lg p-3 border border-red-200">
+                        <p class="font-medium text-sm">${book.title}</p>
+                        <p class="text-xs text-gray-600">by ${book.author}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateStaffDashboard() {
+            const recentActivity = document.getElementById('recent-activity');
+            
+            const recentItems = allData
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5);
+            
+            if (recentItems.length === 0) {
+                recentActivity.innerHTML = '<p class="text-gray-500 text-sm">No recent activity</p>';
+            } else {
+                recentActivity.innerHTML = recentItems.map(item => `
+                    <div class="bg-white rounded-lg p-3 border border-gray-200">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="font-medium text-sm">${item.title}</p>
+                                <p class="text-xs text-gray-600">${item.type} • ${new Date(item.date).toLocaleDateString()}</p>
+                            </div>
+                            <span class="text-xs px-2 py-1 rounded-full ${
+                                item.type === 'booking' ? 'bg-blue-100 text-blue-800' :
+                                item.type === 'book' ? 'bg-green-100 text-green-800' :
+                                'bg-purple-100 text-purple-800'
+                            }">${item.type}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // UI update functions
+        function updateUI() {
+            if (currentSection === 'library') {
+                renderBooks();
+            } else if (currentSection === 'stories') {
+                renderStories();
+            }
+        }
+
+        function updateCounts() {
+            const sessions = allData.filter(item => item.type === 'booking');
+            const books = allData.filter(item => item.type === 'book');
+            const stories = allData.filter(item => item.type === 'story');
+            
+            document.getElementById('sessions-count').textContent = sessions.length;
+            document.getElementById('books-count').textContent = books.length;
+            document.getElementById('stories-count').textContent = stories.length;
+            
+            // Staff dashboard counts
+            document.getElementById('total-sessions').textContent = sessions.length;
+            document.getElementById('total-stories').textContent = stories.length;
+            document.getElementById('total-books').textContent = books.length;
+        }
+
+        // Utility functions
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg text-white font-medium ${
+                type === 'success' ? 'bg-green-600' :
+                type === 'error' ? 'bg-red-600' :
+                'bg-blue-600'
+            }`;
+            toast.textContent = message;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 5000);
+        }
+
+        // Initialize app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'996517d595474eb9',t:'MTc2MTc2NjI4NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
